@@ -26,13 +26,14 @@ Na rotina operacional de um condomínio, a atualização manual de listas de tra
 O diagrama abaixo representa a lógica completa de ingestão, validação de regras de negócio, deduplicação e notificação do workflow:
 
 ```mermaid
-flowchart TD
-    A["Gatilho: Novo Cadastro (Webhook) ou Varredura (6 meses)"] --> B["1. Sistema Condominial (API / Banco de Dados)<br/>Busca cadastros de moradores"]
-    B --> C{"2. Validação de Regras (Nó Filter / IF)<br/>Status Ativo + Celular com DDD?"}
-    C -- Não --> D["Descarta registro inativo ou sem telefone válido"]
-    C -- Sim --> E["3. API do WhatsApp (Evolution API / Z-API)<br/>Consulta participantes atuais da lista"]
-    E --> F["4. Cruzamento de Dados (Nó Merge)<br/>Compara base do sistema x lista oficial"]
-    F --> G{"Contato já está na lista?"}
-    G -- Sim --> H["Ignora (Garante zero duplicidade)"]
-    G -- Não --> I["5. API do WhatsApp (HTTP Request)<br/>Adiciona morador na lista de transmissão"]
-    I --> J["6. Log Operacional (WhatsApp / E-mail)<br/>Envia resumo de inclusões para a equipe do SAM"]
+flowchart LR
+    A["Gatilho<br/>Webhook / 6 meses"] --> B["1. Sistema<br/>Busca moradores"]
+    B --> C{"2. Filtro<br/>Ativo + DDD?"}
+    C -- Não --> D["Descarta"]
+    C -- Sim --> E["3. WhatsApp API<br/>Consulta lista"]
+    E --> F["4. Nó Merge<br/>Cruza dados"]
+    F --> G{"Já está<br/>na lista?"}
+    G -- Sim --> H["Ignora"]
+    G -- Não --> I["5. WhatsApp API<br/>Adiciona contato"]
+    I --> J["6. Log SAM<br/>Envia resumo"]
+```
