@@ -27,13 +27,10 @@ O diagrama abaixo representa a lógica completa de ingestão, validação de reg
 
 ```mermaid
 flowchart LR
-    A["Gatilho<br/>Webhook / 6 meses"] --> B["1. Sistema<br/>Busca moradores"]
-    B --> C{"2. Filtro<br/>Ativo + DDD?"}
-    C -- Não --> D["Descarta"]
-    C -- Sim --> E["3. WhatsApp API<br/>Consulta lista"]
-    E --> F["4. Nó Merge<br/>Cruza dados"]
-    F --> G{"Já está<br/>na lista?"}
-    G -- Sim --> H["Ignora"]
-    G -- Não --> I["5. WhatsApp API<br/>Adiciona contato"]
-    I --> J["6. Log SAM<br/>Envia resumo"]
+    A["Gatilho<br/>Webhook / 6 meses"] --> B["1. Sistema Condominial<br/>Filtra Ativos + DDD"]
+    C["2. WhatsApp API<br/>Consulta Lista Atual"] --> D["3. Nó Merge<br/>Cruza e Deduplica"]
+    B --> D
+    D -- "Já existe" --> E["Ignora"]
+    D -- "Novo contato" --> F["4. WhatsApp API<br/>Adiciona na Lista"]
+    F --> G["5. Log SAM<br/>Envia Resumo"]
 ```
